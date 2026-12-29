@@ -1,0 +1,67 @@
+\RequirePackage{fix-cm}
+\documentclass[a4paper,12pt]{article}
+\usepackage[left=23mm,right=23mm,top=29mm,bottom=25mm,headheight=20pt,headsep=19pt,footskip=31pt]{geometry}
+\usepackage{xeCJK,amsmath,amssymb}
+\setCJKmainfont[AutoFakeBold=2.2]{KaiTi}
+\newcommand{\Subject}{科目名}
+\makeatletter
+\def\ps@exam{%
+  \def\@oddhead{\rlap{\raisebox{-7pt}[0pt][0pt]{\rule{\textwidth}{0.5pt}}}%
+    {\fontsize{14.4}{17}\selectfont\bfseries\Subject}\hfil
+    \fontsize{12}{16}\selectfont\ExamName\quad{\bfseries 第\ExamNum 题}}%
+  \let\@evenhead\@oddhead
+  \def\@oddfoot{\rlap{\raisebox{17pt}[0pt][0pt]{\rule{\textwidth}{0.5pt}}}%
+    \hfil\fontsize{12}{15}\selectfont\thepage\hfil}%
+  \let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{exam}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+% 每次换题前检查上一题。末题在文档结束时单独检查。
+\newcount\ExamExpectedPage
+\newcommand{\ExamFinish}{%
+  \clearpage
+  \ifnum\ExamExpectedPage>0
+    \ifnum\value{page}=\ExamExpectedPage\else
+      \PackageError{exam}{Expected exactly one page for \ExamName\space 第\ExamNum 题}%
+        {Check for empty or overflowing content. Keep all parts on one page.}%
+    \fi
+  \fi}
+\AtEndDocument{\ExamFinish}
+\newcommand{\ExamPage}[4]{%
+  \ExamFinish
+  \ExamExpectedPage=\numexpr\value{page}+1\relax
+  \def\ExamName{#1}\def\ExamNum{#2}%
+  \fontsize{#3}{#4}\selectfont
+  \leftskip=0pt\ExamStemWidth=0pt\relax
+  \parskip=.18\baselineskip
+  \abovedisplayskip=.36\baselineskip
+  \belowdisplayskip=.36\baselineskip
+  \abovedisplayshortskip=.16\baselineskip
+  \belowdisplayshortskip=.25\baselineskip
+  \jot=.18\baselineskip\relax
+  \ignorespaces}
+
+% 大题号占用实际字宽。题干续行及后续小问从题号右侧起排。
+\newlength{\ExamStemWidth}
+\newlength{\ExamLabelWidth}
+\newcommand{\ExamNumber}{\textbf{\ExamNum、}}
+\newcommand{\ExamPart}[2]{%
+  \settowidth{\ExamLabelWidth}{\textbf{（#2）}\hspace{.35em}}%
+  \leftskip=\dimexpr\ExamStemWidth+\ExamLabelWidth\relax
+  \noindent\llap{#1\makebox[\ExamLabelWidth][l]{\textbf{（#2）}}}\ignorespaces}
+\newcommand{\SubQuestion}[1]{\par\addvspace{.55\baselineskip}\ExamPart{}{#1}}
+\makeatletter
+\newcommand{\ExamQuestion}{%
+  \settowidth{\ExamStemWidth}{\ExamNumber}%
+  \leftskip=\ExamStemWidth
+  \@ifnextchar\SubQuestion{\ExamFirstPart}{\noindent\llap{\ExamNumber}\ignorespaces}}
+\def\ExamFirstPart\SubQuestion#1{\ExamPart{\ExamNumber}{#1}}
+\makeatother
+\newcommand{\ExamSolution}{\noindent\textbf{解}\quad\ignorespaces}
+\newcommand{\ExamProof}{\noindent\textbf{证明}\quad\ignorespaces}
+\begin{document}
+% 在工作副本中逐题调用 \ExamPage{2025 年期末}{一}{14}{23}。
+% 题册用 \ExamQuestion，详解用 \ExamSolution 或 \ExamProof，最后加 \end{document}。
